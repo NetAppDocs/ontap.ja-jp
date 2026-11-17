@@ -2,7 +2,7 @@
 permalink: authentication/install-server-certificate-cluster-svm-ssl-server-task.html 
 sidebar: sidebar 
 keywords: generate, install, ca-signed, server, certificate, csr, signing request, signed 
-summary: 実稼働システムでは、クラスタまたはSVMをSSLサーバとして認証するために使用するCA署名付きデジタル証明書をインストールすることをお勧めします。 
+summary: 証明書署名要求を生成し、CA署名付きサーバ証明書をインストールして、ONTAPクラスタまたはSVMをSSLサーバとして認証します。 
 ---
 = ONTAPでCA署名付きサーバ証明書を生成してインストールする
 :allow-uri-read: 
@@ -11,7 +11,7 @@ summary: 実稼働システムでは、クラスタまたはSVMをSSLサーバ�
 
 
 [role="lead"]
-本番環境システムでは、クラスタまたはSVMをSSLサーバとして認証するために、CA署名のデジタル証明書をインストールすることを推奨します。 `security certificate generate-csr`コマンドを使用して証明書署名要求（CSR）を生成し、 `security certificate install`コマンドを使用して認証局から返された証明書をインストールできます。 `security certificate generate-csr`および `security certificate install`の詳細については、link:https://docs.netapp.com/us-en/ontap-cli/search.html?q=security+certificate["ONTAPコマンド リファレンス"^]をご覧ください。
+本番システムでは、クラスタまたはSVMをSSLサーバとして認証するためのベストプラクティスとして、CA署名付きデジタル証明書をインストールしてください。 `security certificate generate-csr`コマンドを使用して証明書署名要求（CSR）を生成し、 `security certificate install`コマンドを使用して認証局から受け取った証明書をインストールできます。 `security certificate generate-csr`および `security certificate install`の詳細については、link:https://docs.netapp.com/us-en/ontap-cli/search.html?q=security+certificate["ONTAPコマンド リファレンス"^]を参照してください。
 
 
 
@@ -31,7 +31,7 @@ summary: 実稼働システムでは、クラスタまたはSVMをSSLサーバ�
 security certificate generate-csr -common-name FQDN_or_common_name -size 512|1024|1536|2048 -country country -state state -locality locality -organization organization -unit unit -email-addr email_of_contact -hash-function SHA1|SHA256|MD5
 ----
 +
-次のコマンドは、米国カリフォルニア州サニーベールに所在する、カスタム共通名が `server1.companyname.com`である企業の `IT`部門の `Software`グループが使用する、 `SHA256`ハッシュ関数によって生成された2048ビットの秘密鍵を含むCSRを作成します。SVM連絡先管理者のメールアドレスは `web@example.com`です。システムはCSRと秘密鍵を出力に表示します。
+次のコマンドは、 `SHA256`ハッシュ関数によって生成された2048ビットの秘密鍵を使用してCSRを作成します。このCSRは、米国カリフォルニア州サニーベールに所在する企業の `IT`部門の `Software`グループが使用するためのものです。この企業のカスタムコモンネームは `server1.companyname.com`です。SVMコンタクト管理者のEメールアドレスは `web@example.com`です。システムは出力にCSRと秘密鍵を表示します。
 
 +
 .CSRを作成する例
@@ -57,6 +57,10 @@ NOTE: Keep a copy of your certificate request and private key for future referen
 ====
 . CSR出力の証明書要求をデジタル形式（Eメールなど）で信頼できるサードパーティのCAに送信し、署名を求めます。
 +
+
+NOTE: 認証局は、署名済みの証明書をBase64エンコードされたPEM形式またはPKCS12形式で返す必要があります。
+
++
 要求が処理されると、署名済みのデジタル証明書がCAから送信されます。秘密鍵とCA署名デジタル証明書のコピーを保管する必要があります。
 
 
@@ -81,14 +85,14 @@ security certificate install -vserver SVM_name -type certificate_type
 +
 [NOTE]
 ====
-サーバ証明書の証明書チェーンを形成する、CAのルート証明書と中間証明書の入力を求めるプロンプトが表示されます。チェーンは、サーバ証明書を発行したCAの証明書から始まり、CAのルート証明書まで続きます。中間証明書が1つでも抜けていると、サーバ証明書のインストールに失敗します。
+ONTAPは、サーバー証明書の証明書チェーンを構成するCAルート証明書と中間証明書の入力を求めます。チェーンは、サーバー証明書を発行したCAの証明書から始まり、CAのルート証明書まで及ぶ場合があります。中間証明書が不足していると、サーバー証明書のインストールに失敗します。
 
 ====
 +
 次のコマンドは、CA署名付きサーバー証明書と中間証明書をSVM `engData2`にインストールします。
 
 +
-.CA署名済みサーバ証明書と中間証明書をインストールする例
+.CA署名付きサーバー証明書と中間証明書のインストール例
 [%collapsible]
 ====
 [listing]

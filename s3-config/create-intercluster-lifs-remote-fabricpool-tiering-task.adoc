@@ -2,7 +2,7 @@
 permalink: s3-config/create-intercluster-lifs-remote-fabricpool-tiering-task.html 
 sidebar: sidebar 
 keywords: create, intercluster, lifs, remote fabricpool, tiering 
-summary: ONTAP S3を使用してリモートのFabricPool容量（クラウド）階層化を有効にする場合、クラスタ間LIFを設定する必要があります。データ ネットワークと共有するポートにクラスタ間LIFを設定できます。これにより、クラスタ間ネットワークに必要なポート数を減らすことができます。 
+summary: データネットワークと共有するポート上にクラスタ間LIFを作成して、ONTAP S3を使用したリモートのFabricPool階層化を有効にし、クラスタ間ポートの数を削減します。 
 ---
 = ONTAP S3を使用したリモートFabricPool階層化用のクラスタ間LIFを作成する
 :allow-uri-read: 
@@ -14,12 +14,12 @@ summary: ONTAP S3を使用してリモートのFabricPool容量（クラウド�
 ONTAP S3を使用してリモートのFabricPool容量（クラウド）階層化を有効にする場合、クラスタ間LIFを設定する必要があります。データ ネットワークと共有するポートにクラスタ間LIFを設定できます。これにより、クラスタ間ネットワークに必要なポート数を減らすことができます。
 
 .開始する前に
-* 基盤となる物理または論理ネットワーク ポートが管理 `up`ステータスに設定されている必要があります。
+* 基盤となる物理または論理ネットワークポートは、管理 `up`ステータスに設定されている必要があります。
 * LIFサービス ポリシーがすでに存在している必要があります。
 
 
 .タスク概要
-ローカルのFabricPool階層化や外部のS3アプリにはクラスタ間LIFは必要ありません。
+ローカルのFabricPool階層化や外部S3アプリの提供に、インタークラスターLIFは必要ありません。
 
 .手順
 . クラスタ内のポートの一覧を表示します。
@@ -53,7 +53,7 @@ cluster01-02
 
 . システムSVMにクラスタ間LIFを作成します。
 +
-`network interface create -vserver Cluster -lif _LIF_name_ -service-policy default-intercluster -home-node _node_ -home-port _port_ -address _port_IP_ -netmask _netmask_`
+`network interface create -vserver _system_SVM_ -lif _LIF_name_ -service-policy default-intercluster -home-node _node_ -home-port _port_ -address _port_IP_ -netmask _netmask_`
 
 +
 次の例では、クラスタ間 LIF `cluster01_icl01`と `cluster01_icl02`を作成します：
@@ -62,11 +62,11 @@ cluster01-02
 [listing]
 ----
 
-cluster01::> network interface create -vserver Cluster -lif cluster01_icl01 -service-
+cluster01::> network interface create -vserver cluster01 -lif cluster01_icl01 -service-
 policy default-intercluster -home-node cluster01-01 -home-port e0c -address 192.168.1.201
 -netmask 255.255.255.0
 
-cluster01::> network interface create -vserver Cluster -lif cluster01_icl02 -service-
+cluster01::> network interface create -vserver cluster01 -lif cluster01_icl02 -service-
 policy default-intercluster -home-node cluster01-02 -home-port e0c -address 192.168.1.202
 -netmask 255.255.255.0
 ----

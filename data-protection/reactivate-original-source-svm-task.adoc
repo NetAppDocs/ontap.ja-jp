@@ -2,7 +2,7 @@
 permalink: data-protection/reactivate-original-source-svm-task.html 
 sidebar: sidebar 
 keywords: reactivate, original, source, svm, quick resync, resynchronize, reverse resync 
-summary: デスティネーションからデータを提供する必要がなくなった場合は、ソースSVMとデスティネーションSVMの間で元のデータ保護関係を再確立できます。この手順は、1つの例外を除き、ボリューム レプリケーションの手順とほぼ同じです。ソースSVMを再アクティブ化する前に、デスティネーションSVMを停止する必要があります。 
+summary: 宛先からのデータ配信が不要になった場合は、元の送信元SVMを再アクティブ化して、宛先SVMとのデータ保護関係を再確立してください。 
 ---
 = 元のONTAP SnapMirrorソースSVMを再アクティブ化する
 :allow-uri-read: 
@@ -14,13 +14,13 @@ summary: デスティネーションからデータを提供する必要がな�
 デスティネーションからデータを提供する必要がなくなった場合は、ソースSVMとデスティネーションSVMの間で元のデータ保護関係を再確立できます。この手順は、1つの例外を除き、ボリューム レプリケーションの手順とほぼ同じです。ソースSVMを再アクティブ化する前に、デスティネーションSVMを停止する必要があります。
 
 .開始する前に
-* データ提供中にデスティネーションボリュームのサイズを増やした場合は、ソースボリュームを再アクティブ化する前に、元のソースボリュームのmax-autosizeを手動で増やして、十分な拡張が可能になるようにしてください。
+* データ配信中に宛先ボリュームのサイズを増やした場合は、ソースボリュームを再アクティブ化する前に、元のソースボリュームのmax-autosizeを手動で増やして、十分な拡張が可能になるようにしてください。
 
 
 link:destination-volume-grows-automatically-concept.html["デスティネーション ボリュームが自動的に拡張される状況"]
 
 
-WARNING: データ損失を防ぐため、元のソースを再アクティブ化する前に、クライアントアプリケーションを一時停止してください。デスティネーションSVMが停止すると、ソースSVMが再アクティブ化されるまで、クライアントアプリケーションでI/Oの中断が発生します。
+WARNING: データ損失を防ぐため、元のソースを再アクティブ化する前に、クライアントアプリケーションを一時停止してください。宛先SVMが停止すると、ソースSVMが再アクティブ化されるまで、クライアントアプリケーションでI/Oの中断が発生します。
 
 .タスク概要
 ONTAP 9.11.1以降では、SVM DR関係のリバース再同期を実行する際に、 `snapmirror resync`コマンドのCLI `-quick-resync true`オプションを使用することで、ディザスタリカバリリハーサル中の再同期時間を短縮できます。クイック再同期では、データ ウェアハウスの再構築とリストア操作をバイパスすることで、本番環境に戻るまでの時間を短縮できます。link:https://docs.netapp.com/us-en/ontap-cli/snapmirror-resync.html["ONTAPコマンド リファレンス"^]で `snapmirror resync`の詳細をご覧ください。
@@ -136,7 +136,7 @@ cluster_src::> snapmirror resync -source-path svm_backup: -destination-path svm1
 vserver stop -vserver <SVM>
 ----
 +
-次の例は、現在データを提供している元のデスティネーションSVMを停止します。
+次の例では、現在データを配信している元の宛先SVMを停止します：
 
 +
 [listing]

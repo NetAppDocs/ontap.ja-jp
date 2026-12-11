@@ -33,7 +33,16 @@ ONTAPストレージの受信トラフィックでは、次のプロトコルと
 | すべてのICMP | All | インスタンスにpingを実行する 
 
 
+| ESP | 該当なし | IPsecカプセル化セキュリティペイロード 
+
+
 | TCP | 22 | クラスタ管理LIFまたはノード管理LIFのIPアドレスへのSecure Shellアクセス 
+
+
+| TCP | 23 | Telnetリモートログイン（デフォルトでは無効） 
+
+
+| TCP | 53 | Domain Name System（DNS） 
 
 
 | TCP | 80 | クラスタ管理LIFのIPアドレスへのWebページアクセス 
@@ -42,10 +51,13 @@ ONTAPストレージの受信トラフィックでは、次のプロトコルと
 | TCP/UDP | 111 | RPCBIND、NFS のリモート プロシージャ コール 
 
 
-| UDP | 123 | NTP、ネットワーク タイム プロトコル 
+| TCP/UDP | 123 | NTP、ネットワーク タイム プロトコル 
 
 
 | TCP | 135 | MSRPC、Microsoft リモート プロシージャ コール 
+
+
+| UDP | 137 | NetBIOSネーム サービス 
 
 
 | TCP | 139 | NETBIOS-SSN、CIFSのNetBIOSサービス セッション 
@@ -60,10 +72,10 @@ ONTAPストレージの受信トラフィックでは、次のプロトコルと
 | TCP | 445 | MS Active Domain Services、NetBIOSフレーミングを使用したTCP経由のMicrosoft SMB/CIFS 
 
 
+| UDP | 500 | IPsec、インターネット鍵交換（IKEv2）ネゴシエーション 
+
+
 | TCP/UDP | 635 | NFSマウントは、リモートファイルシステムをローカルファイルシステムのように操作します。 
-
-
-| TCP | 749 | Kerberos 
 
 
 | UDP | 953 | 名前daemon 
@@ -87,10 +99,19 @@ ONTAPストレージの受信トラフィックでは、次のプロトコルと
 | UDP | 4049 | NFS RPC Rquotad 
 
 
-| UDP | 4444 | KRB524、Kerberos 524 
+| TCP | 4420 | NVMe/TCPデータLIFを介したNVMe/TCPアクセス 
+
+
+| UDP | 4444 | HAハードウェアアシスト 
+
+
+| UDP | 4500 | IPsec、NATトラバーサル 
 
 
 | UDP | 5353 | マルチキャストDNS 
+
+
+| TCP | 8009 | NVMe/TCP検出 
 
 
 | TCP | 10000 | ネットワーク データ管理プロトコル（NDMP）を使用したバックアップ 
@@ -103,7 +124,16 @@ ONTAPストレージの受信トラフィックでは、次のプロトコルと
 
 
 | SSL/TLS | 30000 | DMAとNDMPサーバー間のセキュアソケット（SSL/TLS）経由のNDMPセキュア制御接続を受け入れます。セキュリティスキャナーはポート30000の脆弱性を報告する場合があります。 
+
+
+| TCP | 40001 | SMBの継続的可用性（CA）共有で使用されるCIFSウィットネス 
+
+
+| TCP | 50000 | TLS（トランスポート層セキュリティ） 
 |===
+
+NOTE: クライアントとSVMの間にファイアウォールがある場合、IPsecのためにESP、UDP 500、およびUDP 4500の送受信を許可する必要があります。
+
 
 
 [[outbound-traffic]]
@@ -144,6 +174,9 @@ ONTAPストレージ上の送信トラフィックは、ビジネス ニーズ�
 
 ==== Active Directory
 
+
+NOTE: ONTAPは、これらの接続にソースポート1024～65535を使用します。ファイアウォールの両側のホストはクライアントとサーバーの両方として機能できるため、これらのルールをミラーリングする必要がある場合があります。
+
 [cols="10,10,30,25,25"]
 |===
 
@@ -151,7 +184,10 @@ ONTAPストレージ上の送信トラフィックは、ビジネス ニーズ�
 | プロトコル | ポート | ソース | デスティネーション | 目的 
 
 
-| TCP | 88 | ノード管理LIF、データLIF（NFS、CIFS、iSCSI） | Active Directoryフォレスト | Kerberos V認証 
+| TCP | 88 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | Kerberos V認証 
+
+
+| UDP | 135 | ノード管理LIF、データLIF（NFS、CIFS） | ドメインコントローラー | Microsoftのリモートプロシージャコール（RPC） 
 
 
 | UDP | 137 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | NetBIOSネーム サービス 
@@ -172,13 +208,19 @@ ONTAPストレージ上の送信トラフィックは、ビジネス ニーズ�
 | TCP | 445 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | NetBIOSフレームを使用したTCP経由のMicrosoft SMB/CIFS 
 
 
-| TCP | 464 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | Kerberos V パスワードの変更と設定（SET_CHANGE） 
+| TCP/UDP | 464 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | Kerberosパスワードの変更（kpasswd） 
 
 
-| UDP | 464 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | Kerberos鍵管理 
+| TCP | 636 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | セキュアLDAP（LDAPS）。LDAPSが有効になっている場合のみ。 
 
 
 | TCP | 749 | ノード管理LIF、データLIF（NFS、CIFS） | Active Directoryフォレスト | Kerberos V パスワード（RPCSEC_GSS）の変更と設定 
+
+
+| TCP | 3268 | ノード管理LIF、データLIF（NFS、CIFS） | ドメインコントローラー | Microsoft グローバル カタログ 
+
+
+| TCP | 3269 | ノード管理LIF、データLIF（NFS、CIFS） | ドメインコントローラー | LDAP/SSL経由のMicrosoftグローバルカタログ 
 |===
 
 
@@ -204,7 +246,7 @@ ONTAPストレージ上の送信トラフィックは、ビジネス ニーズ�
 | プロトコル | ポート | ソース | デスティネーション | 目的 
 
 
-| TCP/UDP | 162 | ノード管理LIF | 監視サーバー | SNMPトラップによる監視 
+| UDP | 162 | ノード管理LIF | 監視サーバー | SNMPトラップによる監視 
 |===
 
 
@@ -218,6 +260,9 @@ ONTAPストレージ上の送信トラフィックは、ビジネス ニーズ�
 
 
 | TCP | 11104 | クラスタ間LIF | ONTAPクラスタ間LIF | SnapMirrorのクラスタ間通信セッションの管理 
+
+
+| TCP | 11105 | クラスタ間LIF | ONTAPクラスタ間LIF | クラスター間LIFを使用した双方向のSnapMirrorデータ転送 
 |===
 
 
@@ -233,7 +278,7 @@ ONTAPストレージ上の送信トラフィックは、ビジネス ニーズ�
 | TCP | 25 | ノード管理LIF | メール サーバ | SMTPアラートは、AutoSupportに使用できます 
 
 
-| UDP | 53 | ノード管理LIFとデータLIF（NFS、CIFS） | DNS | DNS 
+| TCP/UDP | 53 | ノード管理LIFとデータLIF（NFS、CIFS） | DNS | DNS 
 
 
 | UDP | 67 | ノード管理LIF | DHCP | DHCP サーバ 

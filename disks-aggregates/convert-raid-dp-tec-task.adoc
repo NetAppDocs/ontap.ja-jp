@@ -20,22 +20,25 @@ NOTE: ONTAP 9.7より前のバージョンでは、System Managerは_ローカ�
 変換するローカル層には、少なくとも 7 個のディスクが必要です。
 
 .タスク概要
-* ハード ディスクドライブ（HDD）のローカル階層をRAID-DPからRAID-TECに変換できます。これには、Flash Poolローカル階層内のHDD階層も含まれます。
-
-
-.各ディスク タイプを変更するために -disktype を使用する必要があるフラッシュプール/ハイブリッド アグリゲートのプロセス
-[-T, -disktype {ATA | BSAS | FCAL | FSAS | LUN | MSATA | SAS | SSD | VMDISK | SSD-NVM | SSD-CAP | SSD-ZNS | VMLUN | VMLUN-SSD}] - ディスクタイプ
-
-このパラメータは、変更するRAIDグループのディスクタイプを指定します。Flash Poolの場合は、HDD層またはSSD層のいずれかを指定します。HDD層が複数のディスクタイプで構成されている場合、使用中のディスクタイプのいずれかを指定すると、その層が変更されます。現在のアグリゲートRAIDタイプがmixed_raid_typeの場合、このパラメータは必須です。
+ハード ディスクドライブ（HDD）のローカル階層をRAID-DPからRAID-TECに変換できます。これには、Flash Poolローカル階層内のHDD階層も含まれます。
 
 .手順
-. ローカル層がオンラインであり、少なくとも 6 台のディスクがあることを確認します：
+. ローカル層がオンラインであり、最低7台のディスクが接続されていることを確認してください：
 +
 `storage aggregate show-status -aggregate _aggregate_name_`
 
 . ローカル層をRAID-DPからRAID-TECに変換します：
 +
 `storage aggregate modify -aggregate _aggregate_name_ -raidtype raid_tec`
+
++
+アグリゲートが mixed_raid_type の場合、または Flash Pool ハイブリッド アグリゲート内の HDD RAID グループを変換する場合は、 `-disktype` パラメータを使用して、変更する RAID グループのディスク タイプも指定する必要があります：
+
++
+`storage aggregate modify -aggregate _aggregate_name_ -raidtype raid_tec -disktype <disktype>`
+
++
+link:https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-modify.html["ONTAPコマンド リファレンス"^]の `-disktype`オプションと `storage aggregate modify`の詳細をご確認ください。
 
 . ローカル層の RAID ポリシーが RAID-TEC であることを確認します：
 +
@@ -44,6 +47,4 @@ NOTE: ONTAP 9.7より前のバージョンでは、System Managerは_ローカ�
 
 
 .関連情報
-* link:https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-modify.html["storage aggregate modify"^]
-* link:https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show-status.html["storage aggregate show-status"^]
-
+link:https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show-status.html["storage aggregate show-status"^]
